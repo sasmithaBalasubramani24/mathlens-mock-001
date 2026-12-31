@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Header, Card, Button } from '../components';
 import { useAuth } from '../context/AuthContext';
+import { getLearningProgress } from '../services/learningProgress';
 import {
   colors,
   spacing,
@@ -22,12 +23,6 @@ function getTimeGreeting() {
   if (hour < 17) return 'Good afternoon';
   return 'Good evening';
 }
-
-const STUDENT_STATS = [
-  { label: 'Solved', value: '24', color: colors.primary },
-  { label: 'Streak', value: '5 days', color: colors.secondary },
-  { label: 'Accuracy', value: '88%', color: colors.teal },
-];
 
 const FEATURE_CARDS = [
   {
@@ -92,6 +87,48 @@ export default function DashboardScreen({
   const { user, logout } = useAuth();
   const userName = user?.name || route?.params?.name || 'Student';
   const greeting = getTimeGreeting();
+  const [learningProgress, setLearningProgress] = useState({
+    hintsUsed: 0,
+    answersRevealed: 0,
+    records: [],
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadProgress = () => {
+      getLearningProgress()
+        .then((progress) => {
+          if (isMounted) setLearningProgress(progress);
+        })
+        .catch(() => {});
+    };
+
+    loadProgress();
+    const unsubscribe = navigation?.addListener?.('focus', loadProgress);
+
+    return () => {
+      isMounted = false;
+      if (unsubscribe) unsubscribe();
+    };
+  }, [navigation]);
+
+  const studentStats = [
+    {
+      label: 'Answers Revealed',
+      value: String(learningProgress.answersRevealed),
+      color: colors.primary,
+    },
+    {
+      label: 'Hints Used',
+      value: String(learningProgress.hintsUsed),
+      color: colors.secondary,
+    },
+    {
+      label: 'Questions Tried',
+      value: String(learningProgress.records.length),
+      color: colors.teal,
+    },
+  ];
 
   const callbacks = {
     onScanPress,
@@ -154,7 +191,7 @@ export default function DashboardScreen({
           </View>
 
           <View style={styles.statsRow}>
-            {STUDENT_STATS.map((stat) => (
+            {studentStats.map((stat) => (
               <View key={stat.label} style={styles.statBox}>
                 <Text style={[styles.statValue, { color: stat.color }]}>
                   {stat.value}

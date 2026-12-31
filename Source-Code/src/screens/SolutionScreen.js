@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,10 @@ import {
   revealNextHint,
   getRevealedHints,
 } from '../services/hintservices';
+import {
+  trackHintUsed,
+  trackAnswerRevealed,
+} from '../services/learningProgress';
 import {
   colors,
   spacing,
@@ -52,6 +56,7 @@ export default function SolutionScreen({
   const [error, setError] = useState('');
   const [revealedHintCount, setRevealedHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const answerTrackedRef = useRef(false);
 
   const loadSolution = useCallback(async () => {
     if (!incomingQuestion) {
@@ -79,6 +84,7 @@ export default function SolutionScreen({
   useEffect(() => {
     setRevealedHintCount(0);
     setShowSolution(false);
+    answerTrackedRef.current = false;
   }, [incomingQuestion]);
 
   useEffect(() => {
@@ -157,6 +163,15 @@ export default function SolutionScreen({
   const handleRevealHint = () => {
     const next = revealNextHint(hints, revealedHintCount);
     setRevealedHintCount(next.nextCount);
+    trackHintUsed(incomingQuestion).catch(() => {});
+  };
+
+  const handleRevealAnswer = () => {
+    setShowSolution(true);
+    if (!answerTrackedRef.current) {
+      answerTrackedRef.current = true;
+      trackAnswerRevealed(incomingQuestion).catch(() => {});
+    }
   };
 
   return (
@@ -270,7 +285,7 @@ export default function SolutionScreen({
                   size="md"
                   pill
                   fullWidth
-                  onPress={() => setShowSolution(true)}
+                  onPress={handleRevealAnswer}
                 />
               ) : null}
             </View>
@@ -288,7 +303,7 @@ export default function SolutionScreen({
               size="md"
               pill
               fullWidth
-              onPress={() => setShowSolution(true)}
+              onPress={handleRevealAnswer}
             />
           </Card>
         ) : null}
