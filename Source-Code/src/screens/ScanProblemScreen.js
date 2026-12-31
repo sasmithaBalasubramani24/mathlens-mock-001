@@ -3,14 +3,14 @@ import {
   View,
   Text,
   Image,
-  SafeAreaView,
   TouchableOpacity,
   Linking,
   StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { Header, Card, Button, Loading } from '../components';
+import { Header, Card, Button, Loading, Icon } from '../components';
 import {
   colors,
   spacing,
@@ -31,6 +31,8 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
   const [flash, setFlash] = useState('off');
   const [capturedUri, setCapturedUri] = useState(null);
   const [capturing, setCapturing] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [requestingPermission, setRequestingPermission] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleBack = () => {
@@ -40,7 +42,7 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
   };
 
   const handleCapture = async () => {
-    if (!cameraRef.current || capturing) return;
+    if (!cameraRef.current || capturing || picking) return;
 
     setErrorMessage('');
     setCapturing(true);
@@ -65,18 +67,19 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
   };
 
   const handlePickImage = async () => {
+    if (capturing || picking) return;
     setErrorMessage('');
-    const mediaPermission =
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!mediaPermission.granted) {
-      setErrorMessage(
-        'Gallery permission is required to choose a math problem photo.'
-      );
-      return;
-    }
-
+    setPicking(true);
     try {
+      const mediaPermission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!mediaPermission.granted) {
+        setErrorMessage(
+          'Gallery permission is required to choose a math problem photo.'
+        );
+        return;
+      }
+
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsEditing: true,
@@ -95,6 +98,28 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
       }
     } catch {
       setErrorMessage('Could not open photo library. Please try again.');
+    } finally {
+      setPicking(false);
+    }
+  };
+
+  const handleRequestPermission = async () => {
+    setErrorMessage('');
+    setRequestingPermission(true);
+    try {
+      await requestPermission();
+    } catch {
+      setErrorMessage('Could not request camera access. Please try again.');
+    } finally {
+      setRequestingPermission(false);
+    }
+  };
+
+  const handleOpenSettings = async () => {
+    try {
+      await Linking.openSettings();
+    } catch {
+      setErrorMessage('Could not open device settings.');
     }
   };
 
@@ -180,7 +205,11 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
         <View style={styles.permissionContainer}>
           <Card variant="elevated" style={styles.permissionCard}>
             <View style={styles.permissionIcon}>
-              <Text style={styles.permissionEmoji}>📷</Text>
+              <Icon
+                name="camera-outline"
+                size={34}
+                color={colors.primary}
+              />
             </View>
             <Text style={[typography.h3, styles.permissionTitle]}>
               Camera Access Needed
@@ -191,7 +220,10 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
             </Text>
 
             {errorMessage ? (
-              <Text style={[typography.caption, styles.errorText]}>
+              <Text
+                accessibilityRole="alert"
+                style={[typography.caption, styles.errorText]}
+              >
                 {errorMessage}
               </Text>
             ) : null}
@@ -203,7 +235,9 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
                 size="lg"
                 pill
                 fullWidth
-                onPress={requestPermission}
+                loading={requestingPermission}
+                disabled={requestingPermission}
+                onPress={handleRequestPermission}
                 style={styles.permissionBtn}
               />
             ) : (
@@ -213,7 +247,7 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
                 size="lg"
                 pill
                 fullWidth
-                onPress={() => Linking.openSettings()}
+                onPress={handleOpenSettings}
                 style={styles.permissionBtn}
               />
             )}
@@ -224,6 +258,11 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
               size="md"
               pill
               fullWidth
+              loading={picking}
+              disabled={picking}
+              leftIcon={
+                <Icon name="images-outline" color={colors.primaryDark} />
+              }
               onPress={handlePickImage}
             />
           </Card>
@@ -247,10 +286,16 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
             }
             style={styles.flashButton}
             activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel={`Flash ${flash}`}
+            accessibilityState={{ selected: flash === 'on' }}
           >
-            <Text style={styles.flashText}>
-              {flash === 'on' ? '⚡ On' : '⚡ Off'}
-            </Text>
+            <Icon
+              name={flash === 'on' ? 'flash' : 'flash-outline'}
+              size={20}
+              color={colors.accentDark}
+            />
+            <Text style={styles.flashText}>{flash === 'on' ? 'On' : 'Off'}</Text>
           </TouchableOpacity>
         }
       />
@@ -269,12 +314,26 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
               </Text>
             </View>
           </View>
+          {capturing || picking ? (
+            <View pointerEvents="none" style={styles.captureOverlay}>
+              <Loading
+                message={
+                  capturing
+                    ? 'Capturing photo...'
+                    : 'Opening photo library...'
+                }
+              />
+            </View>
+          ) : null}
         </CameraView>
       </View>
 
       {errorMessage ? (
         <View style={styles.errorBanner}>
-          <Text style={[typography.caption, styles.errorText]}>
+          <Text
+            accessibilityRole="alert"
+            style={[typography.caption, styles.errorText]}
+          >
             {errorMessage}
           </Text>
         </View>
@@ -286,6 +345,9 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
           variant="soft"
           size="md"
           pill
+          leftIcon={<Icon name="images-outline" color={colors.primaryDark} />}
+          loading={picking}
+          disabled={picking || capturing}
           onPress={handlePickImage}
         />
 
@@ -305,6 +367,7 @@ export default function ScanProblemScreen({ navigation, onImageCaptured }) {
           variant="outline"
           size="md"
           pill
+          leftIcon={<Icon name="camera-reverse-outline" color={colors.primary} />}
           onPress={() =>
             setFacing((prev) => (prev === 'back' ? 'front' : 'back'))
           }
@@ -321,7 +384,10 @@ const styles = StyleSheet.create({
   },
   cameraWrapper: {
     flex: 1,
-    margin: spacing.md,
+    width: '96%',
+    maxWidth: 920,
+    alignSelf: 'center',
+    marginVertical: spacing.md,
     borderRadius: radius.xl,
     overflow: 'hidden',
     backgroundColor: '#0F172A',
@@ -336,6 +402,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.lg,
     backgroundColor: 'rgba(15, 23, 42, 0.18)',
+  },
+  captureOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.35)',
   },
   scanFrame: {
     width: '100%',
@@ -398,6 +470,9 @@ const styles = StyleSheet.create({
   },
   permissionContainer: {
     flex: 1,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     justifyContent: 'center',
     padding: spacing.screenPadding,
   },
@@ -413,9 +488,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.md,
   },
-  permissionEmoji: {
-    fontSize: 32,
-  },
   permissionTitle: {
     textAlign: 'center',
     marginBottom: spacing.xs,
@@ -429,6 +501,9 @@ const styles = StyleSheet.create({
   },
   previewContainer: {
     flex: 1,
+    width: '100%',
+    maxWidth: 920,
+    alignSelf: 'center',
     padding: spacing.screenPadding,
     justifyContent: 'space-between',
   },

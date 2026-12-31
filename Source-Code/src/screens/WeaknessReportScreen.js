@@ -2,11 +2,11 @@ import React from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { Button, Card, Header } from '../components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, Card, Header, Icon } from '../components';
 import { useProgress } from '../context/ProgressContext';
 import { buildWeaknessReport } from '../services/weaknessReportService';
 import {
@@ -44,7 +44,10 @@ export default function WeaknessReportScreen({ navigation }) {
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          commonStyles.screenContent,
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <Card variant="elevated" style={styles.summaryCard}>
@@ -134,6 +137,9 @@ export default function WeaknessReportScreen({ navigation }) {
               size="md"
               pill
               fullWidth
+              leftIcon={
+                <Icon name="school-outline" color={colors.textInverse} />
+              }
               onPress={() => openPractice()}
             />
           </Card>
@@ -170,6 +176,12 @@ export default function WeaknessReportScreen({ navigation }) {
                     size="md"
                     pill
                     fullWidth
+                    leftIcon={
+                      <Icon
+                        name="school-outline"
+                        color={colors.textInverse}
+                      />
+                    }
                     onPress={() =>
                       openPractice(topic.topic, topic.recommendedDifficulty)
                     }

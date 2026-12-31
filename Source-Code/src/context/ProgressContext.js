@@ -7,9 +7,9 @@ import React, {
   useState,
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from './AuthContext';
 
-const PROGRESS_STORAGE_KEY = '@mathlens/progress-v1';
-const LEGACY_PROGRESS_STORAGE_KEY = '@mathlens/reveal-progress';
+const PROGRESS_STORAGE_PREFIX = '@mathlens/progress-v1/';
 
 const EMPTY_PROGRESS = {
   attempted: 0,
@@ -56,38 +56,37 @@ function normalizeProgress(value) {
 }
 
 export function ProgressProvider({ children }) {
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const storageKey = user?.id
+    ? `${PROGRESS_STORAGE_PREFIX}${encodeURIComponent(user.id)}`
+    : null;
   const [progress, setProgress] = useState(EMPTY_PROGRESS);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadedStorageKey, setLoadedStorageKey] = useState(undefined);
   const [storageError, setStorageError] = useState('');
   const progressRef = useRef(EMPTY_PROGRESS);
   const writeQueueRef = useRef(Promise.resolve());
+  const activeStorageKeyRef = useRef(null);
 
   useEffect(() => {
+    if (isAuthLoading) return undefined;
+
     let isMounted = true;
+    activeStorageKeyRef.current = storageKey;
+    progressRef.current = EMPTY_PROGRESS;
+    setProgress(EMPTY_PROGRESS);
+    setStorageError('');
 
     async function restoreProgress() {
-      try {
-        const stored = await AsyncStorage.getItem(PROGRESS_STORAGE_KEY);
-        let restored;
+      if (!storageKey) {
+        setLoadedStorageKey(null);
+        return;
+      }
 
-        if (stored) {
-          restored = normalizeProgress(JSON.parse(stored));
-        } else {
-          const legacyStored = await AsyncStorage.getItem(
-            LEGACY_PROGRESS_STORAGE_KEY
-          );
-          const legacy = legacyStored ? JSON.parse(legacyStored) : null;
-          restored = normalizeProgress({
-            hintsUsed: legacy?.hintsUsed,
-            answersRevealed: legacy?.answersRevealed,
-          });
-          if (legacyStored) {
-            await AsyncStorage.setItem(
-              PROGRESS_STORAGE_KEY,
-              JSON.stringify(restored)
-            );
-          }
-        }
+      try {
+        const stored = await AsyncStorage.getItem(storageKey);
+        const restored = stored
+          ? normalizeProgress(JSON.parse(stored))
+          : EMPTY_PROGRESS;
 
         if (isMounted) {
           progressRef.current = restored;
@@ -99,25 +98,39 @@ export function ProgressProvider({ children }) {
           setStorageError('Could not restore saved learning progress.');
         }
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) setLoadedStorageKey(storageKey);
       }
     }
 
     restoreProgress();
     return () => {
       isMounted = false;
+      if (activeStorageKeyRef.current === storageKey) {
+        activeStorageKeyRef.current = null;
+      }
     };
-  }, []);
+  }, [isAuthLoading, storageKey]);
 
   const updateProgress = useCallback((update) => {
     const operation = writeQueueRef.current.then(async () => {
+      if (
+        !storageKey ||
+        activeStorageKeyRef.current !== storageKey ||
+        loadedStorageKey !== storageKey
+      ) {
+        throw new Error('Learning progress is not ready for this account.');
+      }
+
       const next = normalizeProgress(update(progressRef.current));
       try {
-        await AsyncStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+        await AsyncStorage.setItem(storageKey, JSON.stringify(next));
       } catch (error) {
-        setStorageError('Could not save learning progress. Please try again.');
+        if (activeStorageKeyRef.current === storageKey) {
+          setStorageError('Could not save learning progress. Please try again.');
+        }
         throw error;
       }
+      if (activeStorageKeyRef.current !== storageKey) return progressRef.current;
       progressRef.current = next;
       setProgress(next);
       setStorageError('');
@@ -129,7 +142,7 @@ export function ProgressProvider({ children }) {
       () => undefined
     );
     return operation;
-  }, []);
+  }, [loadedStorageKey, storageKey]);
 
   const recordQuestionAttempt = useCallback(
     (topic, isCorrect) =>
@@ -187,7 +200,7 @@ export function ProgressProvider({ children }) {
     <ProgressContext.Provider
       value={{
         progress,
-        isLoading,
+        isLoading: isAuthLoading || loadedStorageKey !== storageKey,
         storageError,
         recordQuestionAttempt,
         recordHintUsed,

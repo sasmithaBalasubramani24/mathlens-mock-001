@@ -47,7 +47,9 @@ export default function TextInput({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {label ? <Text style={[typography.label, styles.label]}>{label}</Text> : null}
+      {label ? (
+        <Text style={[typography.label, styles.label]}>{label}</Text>
+      ) : null}
 
       <View
         style={[
@@ -68,6 +70,8 @@ export default function TextInput({
           placeholderTextColor={colors.textMuted}
           editable={!disabled}
           multiline={multiline}
+          accessibilityLabel={props.accessibilityLabel || label}
+          accessibilityHint={error || helperText}
           onFocus={handleFocus}
           onBlur={handleBlur}
           style={[
@@ -82,7 +86,12 @@ export default function TextInput({
       </View>
 
       {error ? (
-        <Text style={[typography.caption, styles.errorText]}>{error}</Text>
+        <Text
+          accessibilityRole="alert"
+          style={[typography.caption, styles.errorText]}
+        >
+          {error}
+        </Text>
       ) : helperText ? (
         <Text style={[typography.caption, styles.helperText]}>{helperText}</Text>
       ) : null}

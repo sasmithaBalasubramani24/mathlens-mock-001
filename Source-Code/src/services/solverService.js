@@ -1,7 +1,6 @@
 import { SAMPLE_PROBLEMS } from '../data/sampleProblems';
 import {
   createProblem,
-  createSolutionStep,
   DIFFICULTY_LEVELS,
   MATH_TOPICS,
 } from '../models/problem';
@@ -15,7 +14,7 @@ function sleep(ms) {
 }
 
 function normalizeQuestion(input) {
-  return String(input || '')
+  return (typeof input === 'string' ? input : '')
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
@@ -49,65 +48,25 @@ function findMatchingSample(question) {
   const target = normalizeQuestion(question);
   return SAMPLE_PROBLEMS.find((sample) => {
     const sampleQ = normalizeQuestion(sample.question);
-    return (
-      sampleQ === target ||
-      sampleQ.includes(target) ||
-      target.includes(sampleQ)
-    );
+    return sampleQ === target;
   });
 }
 
 function buildMockSolution(question, preferredTopic, preferredDifficulty) {
   const matched = findMatchingSample(question);
-  if (matched) {
-    return {
-      question: question.trim(),
-      topic: preferredTopic || matched.topic,
-      difficulty: preferredDifficulty || matched.difficulty,
-      hints: matched.hints,
-      solutions: matched.solutions,
-      finalAnswer: matched.finalAnswer,
-      source: 'mock',
-    };
+  if (!matched) {
+    throw new Error(
+      'This question is not available in offline mode. Connect the math solver service to solve custom questions.'
+    );
   }
-
-  const topic = preferredTopic || inferTopic(question);
-  const difficulty = preferredDifficulty || inferDifficulty(question);
-
-  const steps = [
-    createSolutionStep({
-      stepNumber: 1,
-      title: 'Understand the given problem',
-      explanation:
-        'Identify the known values, mathematical operations, and what needs to be solved.',
-      expression: question.trim(),
-    }),
-    createSolutionStep({
-      stepNumber: 2,
-      title: 'Apply the relevant math rule',
-      explanation:
-        'Group like terms or follow the order of operations (brackets, exponents, multiplication/division, addition/subtraction).',
-      expression: 'Simplify step by step',
-    }),
-    createSolutionStep({
-      stepNumber: 3,
-      title: 'Check the final result',
-      explanation:
-        'Verify that the simplified result satisfies the original question.',
-      expression: 'Final answer verified',
-    }),
-  ];
 
   return {
     question: question.trim(),
-    topic,
-    difficulty,
-    hints: [
-      'Break the question down into smaller parts.',
-      'Check signs (+ / -) carefully at each step.',
-    ],
-    solutions: steps,
-    finalAnswer: 'See step-by-step breakdown above',
+    topic: preferredTopic || matched.topic,
+    difficulty: preferredDifficulty || matched.difficulty,
+    hints: matched.hints,
+    solutions: matched.solutions,
+    finalAnswer: matched.finalAnswer,
     source: 'mock',
   };
 }
@@ -180,18 +139,39 @@ async function callAiSolver(
     }
 
     const parsed = JSON.parse(content);
-    if (!Array.isArray(parsed.solutions) || !parsed.finalAnswer) {
+    if (
+      !Array.isArray(parsed.solutions) ||
+      parsed.solutions.length === 0 ||
+      typeof parsed.finalAnswer !== 'string' ||
+      !parsed.finalAnswer.trim() ||
+      parsed.solutions.some(
+        (step) =>
+          !step ||
+          typeof step.title !== 'string' ||
+          typeof step.explanation !== 'string'
+      )
+    ) {
       throw new Error('INVALID_AI_RESPONSE');
     }
 
+    const topic = Object.values(MATH_TOPICS).includes(parsed.topic)
+      ? parsed.topic
+      : inferTopic(question);
+    const difficulty = Object.values(DIFFICULTY_LEVELS).includes(
+      parsed.difficulty
+    )
+      ? parsed.difficulty
+      : inferDifficulty(question);
     const normalized = createProblem({
       id: `ai-${Date.now()}`,
       question,
-      topic: parsed.topic || inferTopic(question),
-      difficulty: parsed.difficulty || inferDifficulty(question),
-      hints: Array.isArray(parsed.hints) ? parsed.hints : [],
+      topic,
+      difficulty,
+      hints: Array.isArray(parsed.hints)
+        ? parsed.hints.filter((hint) => typeof hint === 'string')
+        : [],
       solutions: parsed.solutions,
-      finalAnswer: String(parsed.finalAnswer),
+      finalAnswer: parsed.finalAnswer.trim(),
     });
 
     return {
@@ -214,8 +194,8 @@ async function callAiSolver(
  * Processes a math question (or problem object) and returns topic, difficulty,
  * hints, step-by-step solutions, and final answer.
  *
- * Uses the AI solver when credentials are configured, and falls back to mock
- * step-by-step data when `allowMockFallback` is true.
+ * Uses the AI solver when credentials are configured, and otherwise serves
+ * exact matches from the built-in sample set when `allowMockFallback` is true.
  *
  * @param {string | { question: string, topic?: string, difficulty?: string }} questionOrProblem
  * @param {{
@@ -233,13 +213,18 @@ export async function solveMathProblem(questionOrProblem, options = {}) {
     questionOrProblem && typeof questionOrProblem === 'object';
   const question = isObject
     ? questionOrProblem.question
-    : String(questionOrProblem || '');
-  const preferredTopic = isObject ? questionOrProblem.topic : undefined;
-  const preferredDifficulty = isObject
-    ? questionOrProblem.difficulty
-    : undefined;
+    : questionOrProblem;
+  const preferredTopic =
+    isObject && Object.values(MATH_TOPICS).includes(questionOrProblem.topic)
+      ? questionOrProblem.topic
+      : undefined;
+  const preferredDifficulty =
+    isObject &&
+    Object.values(DIFFICULTY_LEVELS).includes(questionOrProblem.difficulty)
+      ? questionOrProblem.difficulty
+      : undefined;
 
-  if (!question || !question.trim()) {
+  if (typeof question !== 'string' || !question.trim()) {
     throw new Error('Please enter a math question to solve.');
   }
 

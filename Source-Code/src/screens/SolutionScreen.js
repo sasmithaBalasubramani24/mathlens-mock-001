@@ -2,11 +2,11 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { Header, Card, Button, Loading } from '../components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Header, Card, Button, Icon, Loading } from '../components';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { solveMathProblem } from '../services/solverService';
@@ -130,7 +130,12 @@ export default function SolutionScreen({
         />
         <View style={styles.errorContainer}>
           <Card variant="elevated" style={styles.errorCard}>
-            <Text style={styles.errorEmoji}>⚠️</Text>
+            <Icon
+              name="alert-circle-outline"
+              size={42}
+              color={colors.error}
+              style={styles.errorIcon}
+            />
             <Text style={[typography.h3, styles.errorTitle]}>
               Could Not Solve Problem
             </Text>
@@ -143,6 +148,9 @@ export default function SolutionScreen({
               size="md"
               pill
               fullWidth
+              leftIcon={
+                <Icon name="refresh-outline" color={colors.textInverse} />
+              }
               onPress={loadSolution}
               style={styles.retryButton}
             />
@@ -215,7 +223,10 @@ export default function SolutionScreen({
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          commonStyles.screenContent,
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Question Card */}
@@ -308,6 +319,12 @@ export default function SolutionScreen({
                   size="md"
                   pill
                   fullWidth
+                  leftIcon={
+                    <Icon
+                      name="bulb-outline"
+                      color={colors.textPrimary}
+                    />
+                  }
                   onPress={handleRevealHint}
                 />
               ) : (
@@ -321,6 +338,7 @@ export default function SolutionScreen({
                   size="md"
                   pill
                   fullWidth
+                  leftIcon={<Icon name="eye-outline" color={colors.primary} />}
                   onPress={handleRevealAnswer}
                 />
               ) : null}
@@ -339,6 +357,9 @@ export default function SolutionScreen({
               size="md"
               pill
               fullWidth
+              leftIcon={
+                <Icon name="eye-outline" color={colors.textInverse} />
+              }
               onPress={handleRevealAnswer}
             />
           </Card>
@@ -432,6 +453,9 @@ export default function SolutionScreen({
           size="md"
           pill
           fullWidth
+          leftIcon={
+            <Icon name="school-outline" color={colors.textPrimary} />
+          }
           onPress={() =>
             navigation?.navigate?.('PracticeMaths', {
               topic: solutionData.topic,
@@ -449,6 +473,7 @@ export default function SolutionScreen({
             variant="outline"
             size="lg"
             pill
+            leftIcon={<Icon name="camera-outline" color={colors.primary} />}
             onPress={() => navigation?.navigate?.('ScanProblem')}
             style={styles.actionHalf}
           />
@@ -457,6 +482,7 @@ export default function SolutionScreen({
             variant="primary"
             size="lg"
             pill
+            leftIcon={<Icon name="home-outline" color={colors.textInverse} />}
             onPress={() => navigation?.navigate?.('Dashboard')}
             style={styles.actionHalf}
           />
@@ -632,13 +658,15 @@ const styles = StyleSheet.create({
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
     padding: spacing.screenPadding,
   },
   errorCard: {
+    width: '100%',
+    maxWidth: 560,
     alignItems: 'center',
   },
-  errorEmoji: {
-    fontSize: 36,
+  errorIcon: {
     marginBottom: spacing.sm,
   },
   errorTitle: {

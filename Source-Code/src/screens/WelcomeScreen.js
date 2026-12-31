@@ -2,11 +2,11 @@ import React from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { Button, Card } from '../components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, Card, Icon } from '../components';
 import {
   colors,
   spacing,
@@ -65,7 +65,10 @@ export default function WelcomeScreen({
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          commonStyles.screenContent,
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Decorative top background accents */}
@@ -144,6 +147,7 @@ export default function WelcomeScreen({
             size="lg"
             pill
             fullWidth
+            leftIcon={<Icon name="log-in-outline" color={colors.textInverse} />}
             onPress={handleLogin}
             style={styles.loginButton}
           />
@@ -153,6 +157,7 @@ export default function WelcomeScreen({
             size="lg"
             pill
             fullWidth
+            leftIcon={<Icon name="person-add-outline" color={colors.primary} />}
             onPress={handleRegister}
           />
         </View>

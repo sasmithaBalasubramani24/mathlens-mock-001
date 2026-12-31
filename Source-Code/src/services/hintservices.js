@@ -42,13 +42,16 @@ function normalizeText(value) {
  * @returns {string[]}
  */
 export function getHintsForProblem(problemOrQuestion) {
-  if (
+  const suppliedHints =
     problemOrQuestion &&
     typeof problemOrQuestion === 'object' &&
-    Array.isArray(problemOrQuestion.hints) &&
-    problemOrQuestion.hints.length > 0
-  ) {
-    return problemOrQuestion.hints.filter(Boolean);
+    Array.isArray(problemOrQuestion.hints)
+      ? problemOrQuestion.hints.filter(
+        (hint) => typeof hint === 'string' && hint.trim()
+        )
+      : [];
+  if (suppliedHints.length > 0) {
+    return suppliedHints;
   }
 
   const question =
@@ -74,9 +77,11 @@ export function getHintsForProblem(problemOrQuestion) {
   const topic =
     (typeof problemOrQuestion === 'object' && problemOrQuestion?.topic) ||
     MATH_TOPICS.ALGEBRA;
+  const normalizedTopic =
+    typeof topic === 'string' ? topic.toLowerCase() : MATH_TOPICS.ALGEBRA;
 
   return (
-    TOPIC_DEFAULT_HINTS[topic.toLowerCase()] ||
+    TOPIC_DEFAULT_HINTS[normalizedTopic] ||
     TOPIC_DEFAULT_HINTS[MATH_TOPICS.ALGEBRA]
   );
 }
@@ -87,10 +92,13 @@ export function getHintsForProblem(problemOrQuestion) {
  * @param {number} currentCount
  */
 export function revealNextHint(hints = [], currentCount = 0) {
-  const totalHints = hints.length;
-  const nextCount = Math.min(currentCount + 1, totalHints);
+  const safeHints = Array.isArray(hints) ? hints : [];
+  const totalHints = safeHints.length;
+  const safeCount =
+    Number.isFinite(currentCount) ? Math.max(0, Math.floor(currentCount)) : 0;
+  const nextCount = Math.min(safeCount + 1, totalHints);
   return {
-    revealedHints: hints.slice(0, nextCount),
+    revealedHints: safeHints.slice(0, nextCount),
     nextCount,
     totalHints,
     hasMore: nextCount < totalHints,
@@ -104,8 +112,10 @@ export function revealNextHint(hints = [], currentCount = 0) {
  * @param {number} revealedCount
  */
 export function getRevealedHints(hints = [], revealedCount = 0) {
-  if (!Array.isArray(hints) || revealedCount <= 0) return [];
-  return hints.slice(0, Math.min(revealedCount, hints.length));
+  if (!Array.isArray(hints) || !Number.isFinite(revealedCount)) return [];
+  const safeCount = Math.max(0, Math.floor(revealedCount));
+  if (safeCount === 0) return [];
+  return hints.slice(0, Math.min(safeCount, hints.length));
 }
 
 export default {

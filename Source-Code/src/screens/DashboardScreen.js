@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
+  useWindowDimensions,
   StyleSheet,
 } from 'react-native';
-import { Header, Card, Button } from '../components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Header, Card, Button, Icon } from '../components';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import {
@@ -29,7 +30,7 @@ const FEATURE_CARDS = [
     id: 'scan',
     title: 'Scan Problem',
     subtitle: 'Snap a photo to get step-by-step help',
-    symbol: '📷',
+    icon: 'camera-outline',
     badge: 'Camera',
     tint: 'indigo',
     accent: colors.primaryDark,
@@ -40,7 +41,7 @@ const FEATURE_CARDS = [
     id: 'practice',
     title: 'Practice Maths',
     subtitle: 'Sharpen skills with quick topic drills',
-    symbol: '✏️',
+    icon: 'pencil-outline',
     badge: 'Quiz',
     tint: 'teal',
     accent: colors.teal,
@@ -51,7 +52,7 @@ const FEATURE_CARDS = [
     id: 'history',
     title: 'Learning History',
     subtitle: 'Review past equations and solutions',
-    symbol: '🕘',
+    icon: 'time-outline',
     badge: 'Recent',
     tint: 'purple',
     accent: colors.purple,
@@ -62,7 +63,7 @@ const FEATURE_CARDS = [
     id: 'progress',
     title: 'Weakness Report',
     subtitle: 'See topic accuracy and get focused practice suggestions',
-    symbol: '📈',
+    icon: 'analytics-outline',
     badge: 'Stats',
     tint: 'amber',
     accent: colors.accentDark,
@@ -86,6 +87,8 @@ export default function DashboardScreen({
 }) {
   const { user, logout } = useAuth();
   const { progress, storageError } = useProgress();
+  const { width: windowWidth } = useWindowDimensions();
+  const [logoutError, setLogoutError] = useState('');
   const userName = user?.name || route?.params?.name || 'Student';
   const greeting = getTimeGreeting();
   const accuracy = progress.attempted
@@ -111,10 +114,15 @@ export default function DashboardScreen({
   };
 
   const handleLogout = async () => {
-    if (onLogout) {
-      await onLogout();
-    } else {
-      await logout();
+    setLogoutError('');
+    try {
+      if (onLogout) {
+        await onLogout();
+      } else {
+        await logout();
+      }
+    } catch {
+      setLogoutError('Could not log out. Please try again.');
     }
   };
 
@@ -140,15 +148,25 @@ export default function DashboardScreen({
             variant="soft"
             size="sm"
             pill
+            leftIcon={<Icon name="log-out-outline" size={16} color={colors.primaryDark} />}
             onPress={handleLogout}
           />
         }
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          commonStyles.screenContent,
+        ]}
         showsVerticalScrollIndicator={false}
       >
+        {logoutError ? (
+          <Text accessibilityRole="alert" style={styles.progressError}>
+            {logoutError}
+          </Text>
+        ) : null}
+
         {/* Student Data & Learning Progress Card */}
         <Card variant="elevated" style={styles.summaryCard}>
           <View style={[commonStyles.rowBetween, styles.summaryHeader]}>
@@ -201,11 +219,26 @@ export default function DashboardScreen({
               key={feature.id}
               tint={feature.tint}
               onPress={() => handleFeaturePress(feature)}
-              style={styles.featureCard}
+              accessibilityLabel={`${feature.title}. ${feature.subtitle}`}
+              style={[
+                styles.featureCard,
+                {
+                  width:
+                    windowWidth < 360
+                      ? '100%'
+                      : windowWidth >= 900
+                        ? '31.5%'
+                        : '48%',
+                },
+              ]}
             >
               <View style={commonStyles.rowBetween}>
                 <View style={styles.symbolBadge}>
-                  <Text style={styles.featureSymbol}>{feature.symbol}</Text>
+                  <Icon
+                    name={feature.icon}
+                    size={22}
+                    color={feature.accent}
+                  />
                 </View>
                 <View style={styles.miniTag}>
                   <Text style={[styles.miniTagText, { color: feature.accent }]}>
@@ -284,7 +317,6 @@ const styles = StyleSheet.create({
     gap: spacing.itemGap,
   },
   featureCard: {
-    width: '48%',
     minHeight: 164,
     justifyContent: 'space-between',
   },
@@ -295,9 +327,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  featureSymbol: {
-    fontSize: 22,
   },
   miniTag: {
     backgroundColor: colors.surface,

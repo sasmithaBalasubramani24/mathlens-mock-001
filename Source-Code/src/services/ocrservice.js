@@ -29,7 +29,13 @@ function isValidImageUri(imageUri) {
  * supported math features: numbers, operations, fractions, and equations.
  */
 export function parseMathFeatures(rawText = '', rawLatex = '') {
-  const source = (rawText || rawLatex || '').trim();
+  const textSource =
+    typeof rawText === 'string' && rawText.trim()
+      ? rawText
+      : typeof rawLatex === 'string'
+        ? rawLatex
+        : '';
+  const source = textSource.trim();
 
   // Convert common LaTeX fractions and operators into readable plain math
   const normalizedText = source
@@ -54,7 +60,7 @@ export function parseMathFeatures(rawText = '', rawLatex = '') {
 
   return {
     normalizedText,
-    latex: rawLatex || '',
+    latex: typeof rawLatex === 'string' ? rawLatex : '',
     features: {
       hasNumbers,
       hasOperations,

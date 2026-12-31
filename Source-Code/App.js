@@ -7,11 +7,11 @@ import AppNavigator from './src/navigation/AppNavigator';
 export default function App() {
   return (
     <SafeAreaProvider>
-      <ProgressProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <ProgressProvider>
           <AppNavigator />
-        </AuthProvider>
-      </ProgressProvider>
+        </ProgressProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

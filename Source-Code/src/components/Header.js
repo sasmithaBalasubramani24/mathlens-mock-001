@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Icon from './Icon';
 import {
   colors,
   spacing,
@@ -43,19 +44,19 @@ export default function Header({
             <TouchableOpacity
               onPress={onBackPress}
               activeOpacity={0.75}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
               style={[
                 styles.backButton,
                 isPrimary && styles.primaryBackButton,
               ]}
             >
-              <Text
-                style={[
-                  styles.backArrow,
-                  isPrimary && { color: colors.textInverse },
-                ]}
-              >
-                ←
-              </Text>
+              <Icon
+                name="chevron-back"
+                size={22}
+                color={isPrimary ? colors.textInverse : colors.textPrimary}
+              />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -82,7 +83,8 @@ export default function Header({
 
           {title ? (
             <Text
-              numberOfLines={1}
+              numberOfLines={2}
+              accessibilityRole="header"
               style={[
                 typography.h2,
                 styles.title,
@@ -156,11 +158,6 @@ const styles = StyleSheet.create({
   },
   primaryBackButton: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  backArrow: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary,
   },
   badge: {
     marginBottom: spacing.xs,

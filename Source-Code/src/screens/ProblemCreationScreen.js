@@ -3,14 +3,14 @@ import {
   View,
   Text,
   Image,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
 } from 'react-native';
-import { Header, Card, TextInput, Button } from '../components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Header, Card, TextInput, Button, Icon } from '../components';
 import { createProblem, MATH_TOPICS } from '../models/problem';
 import {
   colors,
@@ -113,7 +113,10 @@ export default function ProblemCreationScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            commonStyles.screenContent,
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -161,6 +164,8 @@ export default function ProblemCreationScreen({
                   key={symbol}
                   onPress={() => handleInsertSymbol(symbol)}
                   activeOpacity={0.75}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Insert ${symbol}`}
                   style={styles.symbolChip}
                 >
                   <Text style={styles.symbolChipText}>{symbol}</Text>
@@ -177,6 +182,9 @@ export default function ProblemCreationScreen({
                     key={topic}
                     onPress={() => setSelectedTopic(topic)}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`${topic} topic`}
                     style={[
                       styles.topicChip,
                       isSelected && styles.topicChipSelected,
@@ -202,6 +210,7 @@ export default function ProblemCreationScreen({
               variant="outline"
               size="lg"
               pill
+              leftIcon={<Icon name="chevron-back" color={colors.primary} />}
               onPress={handleBack}
               style={styles.backButton}
             />
@@ -210,6 +219,9 @@ export default function ProblemCreationScreen({
               variant="primary"
               size="lg"
               pill
+              leftIcon={
+                <Icon name="sparkles-outline" color={colors.textInverse} />
+              }
               onPress={handleSolve}
               style={styles.solveButton}
             />

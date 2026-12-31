@@ -3,11 +3,11 @@ import {
   View,
   Text,
   Image,
-  SafeAreaView,
   StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import { Header, Card, Button, Loading } from '../components';
+import { Header, Card, Button, Loading, Icon } from '../components';
 import { extractMathText } from '../services/ocrservice';
 import {
   colors,
@@ -31,10 +31,11 @@ export default function ImagePreviewScreen({
   const initialUri = propImageUri || route?.params?.imageUri || null;
   const [imageUri, setImageUri] = useState(initialUri);
   const [loading, setLoading] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState('');
 
   const handleRetake = () => {
-    if (loading) return;
+    if (loading || picking) return;
     setError('');
     if (onRetake) {
       onRetake();
@@ -44,8 +45,9 @@ export default function ImagePreviewScreen({
   };
 
   const handlePickFromGallery = async () => {
-    if (loading) return;
+    if (loading || picking) return;
     setError('');
+    setPicking(true);
 
     try {
       const permission =
@@ -69,11 +71,13 @@ export default function ImagePreviewScreen({
       }
     } catch {
       setError('Could not open the photo gallery. Please try again.');
+    } finally {
+      setPicking(false);
     }
   };
 
   const handleRecognise = async () => {
-    if (loading) return;
+    if (loading || picking) return;
     if (!imageUri) {
       setError('No image selected. Please capture or choose a photo first.');
       return;
@@ -126,7 +130,12 @@ export default function ImagePreviewScreen({
             />
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>🖼️</Text>
+              <Icon
+                name="image-outline"
+                size={48}
+                color={colors.primary}
+                accessibilityLabel="No image selected"
+              />
               <Text style={[typography.h3, styles.emptyTitle]}>
                 No Image Captured
               </Text>
@@ -136,16 +145,25 @@ export default function ImagePreviewScreen({
             </View>
           )}
 
-          {loading ? (
+          {loading || picking ? (
             <View style={styles.loadingOverlay}>
-              <Loading message="Recognising math question..." />
+              <Loading
+                message={
+                  loading
+                    ? 'Recognising math question...'
+                    : 'Opening photo gallery...'
+                }
+              />
             </View>
           ) : null}
         </Card>
 
         {error ? (
           <View style={styles.errorBanner}>
-            <Text style={[typography.bodySmall, styles.errorText]}>
+            <Text
+              accessibilityRole="alert"
+              style={[typography.bodySmall, styles.errorText]}
+            >
               {error}
             </Text>
           </View>
@@ -158,7 +176,8 @@ export default function ImagePreviewScreen({
               variant="outline"
               size="md"
               pill
-              disabled={loading}
+              disabled={loading || picking}
+              leftIcon={<Icon name="camera-reverse-outline" color={colors.primary} />}
               onPress={handleRetake}
               style={styles.halfButton}
             />
@@ -167,7 +186,9 @@ export default function ImagePreviewScreen({
               variant="soft"
               size="md"
               pill
-              disabled={loading}
+              disabled={loading || picking}
+              loading={picking}
+              leftIcon={<Icon name="images-outline" color={colors.primaryDark} />}
               onPress={handlePickFromGallery}
               style={styles.halfButton}
             />
@@ -179,8 +200,9 @@ export default function ImagePreviewScreen({
             size="lg"
             pill
             fullWidth
+            leftIcon={<Icon name="scan-outline" color={colors.textInverse} />}
             loading={loading}
-            disabled={!imageUri}
+            disabled={!imageUri || picking}
             onPress={handleRecognise}
           />
         </View>
@@ -196,6 +218,9 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    width: '100%',
+    maxWidth: 920,
+    alignSelf: 'center',
     padding: spacing.screenPadding,
     justifyContent: 'space-between',
   },
@@ -216,10 +241,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
-  },
-  emptyEmoji: {
-    fontSize: 40,
-    marginBottom: spacing.sm,
   },
   emptyTitle: {
     marginBottom: spacing.xs,

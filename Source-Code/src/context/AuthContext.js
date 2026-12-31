@@ -24,7 +24,14 @@ async function hashPassword(password, salt) {
 }
 
 function sanitizeUser(user) {
-  if (!user) return null;
+  if (
+    !user ||
+    typeof user.id !== 'string' ||
+    typeof user.name !== 'string' ||
+    typeof user.email !== 'string'
+  ) {
+    return null;
+  }
   return {
     id: user.id,
     name: user.name,
@@ -47,7 +54,12 @@ export function AuthProvider({ children }) {
       try {
         const storedSession = await AsyncStorage.getItem(SESSION_STORAGE_KEY);
         if (storedSession && isMounted) {
-          setUser(JSON.parse(storedSession));
+          const restoredUser = sanitizeUser(JSON.parse(storedSession));
+          if (restoredUser) {
+            setUser(restoredUser);
+          } else {
+            await AsyncStorage.removeItem(SESSION_STORAGE_KEY);
+          }
         }
       } catch {
         if (isMounted) setUser(null);
@@ -65,14 +77,19 @@ export function AuthProvider({ children }) {
 
   const readUsers = async () => {
     const raw = await AsyncStorage.getItem(USERS_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const users = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(users)) {
+      throw new Error('Saved accounts are not in a readable format.');
+    }
+    return users;
   };
 
   const register = async ({ name, email, password }) => {
-    const normalizedEmail = (email || '').trim().toLowerCase();
-    const trimmedName = (name || '').trim();
+    const normalizedEmail =
+      typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
 
-    if (!trimmedName || !normalizedEmail || !password) {
+    if (!trimmedName || !normalizedEmail || typeof password !== 'string' || !password) {
       throw new Error('Name, email, and password are required.');
     }
 
@@ -110,9 +127,10 @@ export function AuthProvider({ children }) {
   };
 
   const login = async ({ email, password }) => {
-    const normalizedEmail = (email || '').trim().toLowerCase();
+    const normalizedEmail =
+      typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!normalizedEmail || !password) {
+    if (!normalizedEmail || typeof password !== 'string' || !password) {
       throw new Error('Email and password are required.');
     }
 

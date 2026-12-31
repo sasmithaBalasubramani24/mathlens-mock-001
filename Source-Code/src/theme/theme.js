@@ -2,6 +2,7 @@
  * Student-friendly, colourful design system and theme tokens.
  * Designed for use across React, React Native / Expo, or web projects.
  */
+import { Platform } from 'react-native';
 
 export const colors = {
   // Brand & Primary Palette
@@ -73,9 +74,21 @@ export const gradients = {
 
 export const fonts = {
   family: {
-    heading: "'Plus Jakarta Sans', 'Nunito', 'Inter', system-ui, -apple-system, sans-serif",
-    body: "'Inter', 'Nunito', system-ui, -apple-system, sans-serif",
-    mono: "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace",
+    heading: Platform.select({
+      ios: 'System',
+      android: 'sans-serif',
+      default: 'system-ui',
+    }),
+    body: Platform.select({
+      ios: 'System',
+      android: 'sans-serif',
+      default: 'system-ui',
+    }),
+    mono: Platform.select({
+      ios: 'Menlo',
+      android: 'monospace',
+      default: 'ui-monospace',
+    }),
   },
   size: {
     xs: 12,
@@ -441,6 +454,11 @@ export const commonStyles = {
     flex: 1,
     backgroundColor: colors.background,
     padding: spacing.screenPadding,
+  },
+  screenContent: {
+    width: '100%',
+    maxWidth: 920,
+    alignSelf: 'center',
   },
   centered: {
     flex: 1,

@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { Button, Card, Header, TextInput } from '../components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, Card, Header, Icon, TextInput } from '../components';
 import { useProgress } from '../context/ProgressContext';
 import { MATH_TOPICS, DIFFICULTY_LEVELS } from '../models/problem';
 import {
@@ -104,7 +104,10 @@ export default function PracticeScreen({ navigation, route }) {
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          commonStyles.screenContent,
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -167,6 +170,9 @@ export default function PracticeScreen({ navigation, route }) {
             size="md"
             pill
             fullWidth
+            leftIcon={
+              <Icon name="school-outline" color={colors.textInverse} />
+            }
             onPress={() => startPractice()}
             style={styles.startButton}
           />
@@ -180,7 +186,12 @@ export default function PracticeScreen({ navigation, route }) {
 
         {isComplete ? (
           <Card variant="elevated" style={styles.completionCard}>
-            <Text style={styles.completionEmoji}>🎉</Text>
+            <Icon
+              name="trophy-outline"
+              size={42}
+              color={colors.accentDark}
+              style={styles.completionIcon}
+            />
             <Text style={[typography.h2, styles.completionTitle]}>
               Practice complete!
             </Text>
@@ -193,6 +204,9 @@ export default function PracticeScreen({ navigation, route }) {
               size="md"
               pill
               fullWidth
+              leftIcon={
+                <Icon name="refresh-outline" color={colors.textInverse} />
+              }
               onPress={() => startPractice()}
             />
           </Card>
@@ -259,6 +273,12 @@ export default function PracticeScreen({ navigation, route }) {
                 fullWidth
                 disabled={!answer.trim()}
                 loading={isSaving}
+                leftIcon={
+                  <Icon
+                    name="checkmark-circle-outline"
+                    color={colors.textInverse}
+                  />
+                }
                 onPress={handleSubmit}
               />
             )}
@@ -274,6 +294,9 @@ export default function PracticeScreen({ navigation, route }) {
                 size="md"
                 pill
                 fullWidth
+                leftIcon={
+                  <Icon name="arrow-forward-outline" color={colors.textPrimary} />
+                }
                 onPress={handleNext}
                 style={styles.nextButton}
               />
@@ -383,8 +406,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.lg,
   },
-  completionEmoji: {
-    fontSize: 42,
+  completionIcon: {
     marginBottom: spacing.sm,
   },
   completionTitle: {

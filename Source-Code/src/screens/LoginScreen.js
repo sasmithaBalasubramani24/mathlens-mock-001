@@ -2,15 +2,21 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
 } from 'react-native';
-import { Header, Card, TextInput, Button } from '../components';
-import { colors, spacing, typography, radius } from '../theme/theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Header, Card, TextInput, Button, Icon } from '../components';
+import {
+  colors,
+  spacing,
+  typography,
+  radius,
+  commonStyles,
+} from '../theme/theme';
 import { validateLoginForm } from '../utils/validation';
 import { useAuth } from '../context/AuthContext';
 
@@ -94,7 +100,11 @@ export default function LoginScreen({
       accessibilityRole="button"
       accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
     >
-      <Text style={styles.toggleText}>{showPassword ? 'Hide' : 'Show'}</Text>
+      <Icon
+        name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+        size={20}
+        color={colors.primaryDark}
+      />
     </TouchableOpacity>
   );
 
@@ -112,7 +122,10 @@ export default function LoginScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            commonStyles.screenContent,
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -126,7 +139,10 @@ export default function LoginScreen({
 
             {submitError ? (
               <View style={styles.errorBanner}>
-                <Text style={[typography.bodySmall, styles.errorBannerText]}>
+                <Text
+                  accessibilityRole="alert"
+                  style={[typography.bodySmall, styles.errorBannerText]}
+                >
                   {submitError}
                 </Text>
               </View>
@@ -197,6 +213,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   formCard: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
     marginBottom: spacing.lg,
   },
   cardTitle: {
@@ -222,11 +241,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
-  },
-  toggleText: {
-    color: colors.primaryDark,
-    fontSize: 13,
-    fontWeight: '700',
   },
   submitButton: {
     marginTop: spacing.sm,

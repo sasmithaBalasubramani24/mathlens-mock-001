@@ -29,16 +29,17 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 | **UI & Design** | Custom colourful student theme (`src/theme/theme.js`) & reusable components |
 | **Authentication & Storage** | `@react-native-async-storage/async-storage`, `expo-crypto` (salted SHA-256) |
 | **Camera & Media** | `expo-camera`, `expo-image-picker` |
-| **OCR & Solver Services** | Mathpix OCR integration + OpenAI-compatible AI solver with mock fallbacks |
+| **OCR & Solver Services** | Mathpix OCR integration + OpenAI-compatible AI solver with offline sample answers |
 
 ---
 
 ## Key Features
 
 - **Student-Friendly Theme & Reusable UI:** Vibrant indigo, coral, amber, teal, and violet palette with reusable `Button`, `TextInput`, `Card`, `Header`, `Loading`, and `Skeleton` components.
+- **Cross-Platform UI Polish:** System fonts, Ionicons, responsive content sizing, accessible controls, animated button/card feedback, and native safe-area handling across Android and iOS.
 - **Local Authentication & Validation:** `Welcome`, `Login`, and `Register` screens with `AuthContext`, `AsyncStorage` session persistence, salted SHA-256 password hashing, and shared form validation (`src/utils/validation.js`).
 - **Interactive Student Dashboard:** Time-of-day greeting, weekly progress snapshot, and feature cards for `Scan Problem`, `Practice Maths`, `Learning History`, and `My Progress`.
-- **Persistent Learning Progress:** `ProgressContext.js` records attempted, correct, and incorrect practice questions, unique topics practised, hints used, and revealed answers in `AsyncStorage`.
+- **Persistent Learning Progress:** `ProgressContext.js` records attempted, correct, and incorrect practice questions, unique topics practised, hints used, and revealed answers in per-user `AsyncStorage`.
 - **Weakness Report:** Topic-wise accuracy charts identify topics below 70% accuracy and recommend a practice difficulty from the student's actual results.
 - **Learning History & Bookmarks:** Solved questions, dates, topics, final answers, and step-by-step explanations are saved per user and can be bookmarked for quick review.
 - **Camera & Image Preview:** Live camera viewfinder with permission handling, gallery picker, and preview screen with `Retake`, `Gallery`, and `Recognise` actions.
@@ -53,8 +54,8 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 ```text
 .
 ├── Source-Code/
-│   ├── App.js                  # Root entry wrapped in SafeAreaProvider & AuthProvider
-│   ├── package.json            # Expo & React Navigation dependencies
+│   ├── App.js                  # Root entry wrapped in SafeAreaProvider, AuthProvider & ProgressProvider
+│   ├── package.json            # Expo, navigation, and Jest dependencies
 │   └── src/
 │       ├── components/         # Reusable Button, TextInput, Card, Header, Loading
 │       ├── context/            # AuthContext and persisted ProgressContext
@@ -89,4 +90,10 @@ npm install
 
 # 3. Start Expo
 npx expo start
+```
+
+### Run Tests
+```bash
+cd Source-Code
+npm test
 ```

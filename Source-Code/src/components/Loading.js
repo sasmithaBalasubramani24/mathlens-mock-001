@@ -13,8 +13,16 @@ export default function Loading({
   style,
 }) {
   const content = (
-    <View style={[styles.card, style]}>
-      <ActivityIndicator size={size} color={color} />
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={message || 'Loading'}
+      style={[styles.card, style]}
+    >
+      <ActivityIndicator
+        size={size}
+        color={color}
+        accessibilityLabel={message || 'Loading'}
+      />
       {message ? (
         <Text style={[typography.bodySmall, styles.message]}>{message}</Text>
       ) : null}

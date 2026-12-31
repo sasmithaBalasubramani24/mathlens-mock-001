@@ -2,13 +2,13 @@ import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { Button, Card, Header, Loading } from '../components';
+import { Button, Card, Header, Icon, Loading } from '../components';
 import { useAuth } from '../context/AuthContext';
 import {
   getLearningHistory,
@@ -100,7 +100,10 @@ export default function HistoryScreen({ navigation }) {
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          commonStyles.screenContent,
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.filters}>
@@ -148,6 +151,21 @@ export default function HistoryScreen({ navigation }) {
                   variant={record.isBookmarked ? 'accent' : 'outline'}
                   size="sm"
                   pill
+                  leftIcon={
+                    <Icon
+                      name={
+                        record.isBookmarked
+                          ? 'bookmark'
+                          : 'bookmark-outline'
+                      }
+                      size={16}
+                      color={
+                        record.isBookmarked
+                          ? colors.textPrimary
+                          : colors.primary
+                      }
+                    />
+                  }
                   loading={updatingId === record.id}
                   disabled={Boolean(updatingId && updatingId !== record.id)}
                   onPress={() => handleBookmark(record.id)}
@@ -208,6 +226,7 @@ export default function HistoryScreen({ navigation }) {
                 size="md"
                 pill
                 fullWidth
+                leftIcon={<Icon name="camera-outline" color={colors.textInverse} />}
                 onPress={() => navigation?.navigate?.('ScanProblem')}
               />
             ) : null}

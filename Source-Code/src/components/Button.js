@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Animated,
+  Platform,
   TouchableOpacity,
   Text,
   ActivityIndicator,
@@ -7,6 +9,9 @@ import {
   StyleSheet,
 } from 'react-native';
 import { buttons, colors, typography, spacing } from '../theme/theme';
+
+const AnimatedTouchableOpacity =
+  Animated.createAnimatedComponent(TouchableOpacity);
 
 /**
  * Reusable themed button component.
@@ -25,18 +30,41 @@ export default function Button({
   rightIcon = null,
   style,
   textStyle,
+  accessibilityLabel,
+  onPressIn,
+  onPressOut,
   ...props
 }) {
   const variantConfig = buttons.variants[variant] || buttons.variants.primary;
   const sizeConfig = buttons.sizes[size] || buttons.sizes.md;
   const { textColor, ...variantStyle } = variantConfig;
   const isDisabled = disabled || loading;
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const animateScale = (toValue) => {
+    Animated.spring(scale, {
+      toValue,
+      speed: 24,
+      bounciness: 4,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  };
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
+    <AnimatedTouchableOpacity
+      activeOpacity={0.88}
       disabled={isDisabled}
       onPress={onPress}
+      onPressIn={(event) => {
+        if (!isDisabled) animateScale(0.97);
+        onPressIn?.(event);
+      }}
+      onPressOut={(event) => {
+        animateScale(1);
+        onPressOut?.(event);
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
       style={[
         styles.base,
         variantStyle,
@@ -44,6 +72,7 @@ export default function Button({
         pill && buttons.pill,
         fullWidth && styles.fullWidth,
         isDisabled && buttons.disabled,
+        { transform: [{ scale }] },
         style,
       ]}
       {...props}
@@ -68,7 +97,7 @@ export default function Button({
           {rightIcon ? <View style={styles.iconRight}>{rightIcon}</View> : null}
         </View>
       )}
-    </TouchableOpacity>
+    </AnimatedTouchableOpacity>
   );
 }
 

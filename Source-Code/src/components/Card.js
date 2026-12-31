@@ -1,6 +1,16 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useRef } from 'react';
+import {
+  Animated,
+  Platform,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 import { cards, spacing, typography, commonStyles } from '../theme/theme';
+
+const AnimatedTouchableOpacity =
+  Animated.createAnimatedComponent(TouchableOpacity);
 
 /**
  * Reusable themed card component.
@@ -14,6 +24,7 @@ export default function Card({
   subtitle,
   headerRight = null,
   onPress,
+  accessibilityLabel,
   style,
   ...props
 }) {
@@ -22,13 +33,39 @@ export default function Card({
       ? cards.tinted[tint]
       : cards[variant] || cards.default;
 
-  const Wrapper = onPress ? TouchableOpacity : View;
-  const wrapperProps = onPress ? { activeOpacity: 0.85, onPress } : {};
+  const Wrapper = onPress ? AnimatedTouchableOpacity : View;
+  const scale = useRef(new Animated.Value(1)).current;
+  const animateScale = (toValue) => {
+    Animated.spring(scale, {
+      toValue,
+      speed: 24,
+      bounciness: 4,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  };
+  const wrapperProps = onPress
+    ? {
+        activeOpacity: 0.9,
+        onPress,
+        onPressIn: () => animateScale(0.985),
+        onPressOut: () => animateScale(1),
+        accessibilityRole: 'button',
+        accessibilityLabel: accessibilityLabel || title || subtitle || 'Open card',
+      }
+    : {};
 
   const hasHeader = title || subtitle || headerRight;
 
   return (
-    <Wrapper style={[cardStyle, style]} {...wrapperProps} {...props}>
+    <Wrapper
+      style={[
+        cardStyle,
+        style,
+        onPress ? { transform: [{ scale }] } : null,
+      ]}
+      {...wrapperProps}
+      {...props}
+    >
       {hasHeader ? (
         <View style={[commonStyles.rowBetween, styles.header]}>
           <View style={styles.headerText}>
