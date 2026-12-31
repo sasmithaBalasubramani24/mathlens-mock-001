@@ -15,7 +15,7 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 ## Outcome
 
 - **User Impact:** Helps students build math confidence by revealing progressive clues before showing step-by-step solutions and final answers.
-- **Functional Deliverable:** Complete React Native (Expo) prototype with 7 connected screens (`Welcome`, `Login`, `Register`, `Dashboard`, `ScanProblem`, `ImagePreview`, `ProblemCreation`, `Solution`), reusable themed UI components, form validation, and local auth persistence.
+- **Functional Deliverable:** Complete React Native (Expo) prototype with 9 connected screens (`Welcome`, `Login`, `Register`, `Dashboard`, `ScanProblem`, `ImagePreview`, `ProblemCreation`, `Solution`, `Practice`), reusable themed UI components, form validation, and local auth persistence.
 - **Quality & Reliability:** Modular service architecture (`ocrservice.js`, `solverService.js`, `hintservices.js`) with sanitized error handling and offline mock fallbacks.
 
 ---
@@ -41,6 +41,7 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 - **Camera & Image Preview:** Live camera viewfinder with permission handling, gallery picker, and preview screen with `Retake`, `Gallery`, and `Recognise` actions.
 - **Editable OCR Verification:** `ProblemCreationScreen` lets students review the captured photo alongside an editable math text field with quick math symbol chips (`+`, `-`, `×`, `÷`, `=`, `/`, `²`, `√`).
 - **Progressive Hints & Step-by-Step Solutions:** `hintservices.js` reveals clues one at a time before `SolutionScreen` displays numbered steps, formulas, and a highlighted final answer.
+- **Similar Practice & Answer Feedback:** `practiceService.js` provides three questions by topic and difficulty; students submit each answer for correctness feedback and a worked explanation.
 
 ---
 
@@ -57,8 +58,8 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 │       ├── data/               # Sample math problems dataset
 │       ├── models/             # Problem & solution step data models
 │       ├── navigation/         # AppNavigator (Welcome, Login, Register, Dashboard, Scan, Preview, Create, Solution)
-│       ├── screens/            # All application screens
-│       ├── services/           # ocrservice.js, solverService.js, hintservices.js
+│       ├── screens/            # Auth, scanning, solution, and practice screens
+│       ├── services/           # OCR, solver, hints, progress tracking, similar practice
 │       ├── theme/              # Colourful student-friendly design tokens
 │       └── utils/              # Form validation helpers
 ├── apk/                        # Release build output folder

@@ -364,6 +364,22 @@ export default function SolutionScreen({
           </>
         ) : null}
 
+        <Button
+          title="Practice Similar Questions"
+          variant="accent"
+          size="md"
+          pill
+          fullWidth
+          onPress={() =>
+            navigation?.navigate?.('PracticeMaths', {
+              topic: solutionData.topic,
+              difficulty: solutionData.difficulty,
+              question: solutionData.question,
+            })
+          }
+          style={styles.practiceButton}
+        />
+
         {/* Bottom Actions */}
         <View style={styles.actionsRow}>
           <Button
@@ -528,6 +544,9 @@ const styles = StyleSheet.create({
   actionsRow: {
     flexDirection: 'row',
     gap: spacing.itemGap,
+  },
+  practiceButton: {
+    marginBottom: spacing.md,
   },
   actionHalf: {
     flex: 1,
