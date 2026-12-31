@@ -16,6 +16,7 @@ const EMPTY_PROGRESS = {
   correct: 0,
   incorrect: 0,
   topicsPractised: [],
+  topicStats: {},
   hintsUsed: 0,
   answersRevealed: 0,
 };
@@ -23,6 +24,24 @@ const EMPTY_PROGRESS = {
 const ProgressContext = createContext(null);
 
 function normalizeProgress(value) {
+  const topicStats =
+    value?.topicStats &&
+    typeof value.topicStats === 'object' &&
+    !Array.isArray(value.topicStats)
+      ? Object.fromEntries(
+          Object.entries(value.topicStats)
+            .filter(([, stats]) => stats && typeof stats === 'object')
+            .map(([topic, stats]) => [
+              topic,
+              {
+                attempted: Math.max(0, Number(stats.attempted) || 0),
+                correct: Math.max(0, Number(stats.correct) || 0),
+                incorrect: Math.max(0, Number(stats.incorrect) || 0),
+              },
+            ])
+        )
+      : {};
+
   return {
     attempted: Math.max(0, Number(value?.attempted) || 0),
     correct: Math.max(0, Number(value?.correct) || 0),
@@ -30,6 +49,7 @@ function normalizeProgress(value) {
     topicsPractised: Array.isArray(value?.topicsPractised)
       ? [...new Set(value.topicsPractised.filter((topic) => typeof topic === 'string'))]
       : [],
+    topicStats,
     hintsUsed: Math.max(0, Number(value?.hintsUsed) || 0),
     answersRevealed: Math.max(0, Number(value?.answersRevealed) || 0),
   };
@@ -120,6 +140,21 @@ export function ProgressProvider({ children }) {
           attempted: current.attempted + 1,
           correct: current.correct + (isCorrect ? 1 : 0),
           incorrect: current.incorrect + (isCorrect ? 0 : 1),
+          topicStats: normalizedTopic
+            ? {
+                ...current.topicStats,
+                [normalizedTopic]: {
+                  attempted:
+                    (current.topicStats[normalizedTopic]?.attempted || 0) + 1,
+                  correct:
+                    (current.topicStats[normalizedTopic]?.correct || 0) +
+                    (isCorrect ? 1 : 0),
+                  incorrect:
+                    (current.topicStats[normalizedTopic]?.incorrect || 0) +
+                    (isCorrect ? 0 : 1),
+                },
+              }
+            : current.topicStats,
           topicsPractised:
             normalizedTopic &&
             !current.topicsPractised.includes(normalizedTopic)

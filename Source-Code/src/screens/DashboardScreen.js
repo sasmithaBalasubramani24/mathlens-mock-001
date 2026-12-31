@@ -60,13 +60,13 @@ const FEATURE_CARDS = [
   },
   {
     id: 'progress',
-    title: 'My Progress',
-    subtitle: 'Track streaks, accuracy & mastered topics',
+    title: 'Weakness Report',
+    subtitle: 'See topic accuracy and get focused practice suggestions',
     symbol: '📈',
     badge: 'Stats',
     tint: 'amber',
     accent: colors.accentDark,
-    routeName: 'MyProgress',
+    routeName: 'WeaknessReport',
     callbackProp: 'onProgressPress',
   },
 ];

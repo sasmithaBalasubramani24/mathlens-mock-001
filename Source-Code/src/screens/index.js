@@ -7,3 +7,4 @@ export { default as ImagePreviewScreen } from './ImagePreviewScreen';
 export { default as ProblemCreationScreen } from './ProblemCreationScreen';
 export { default as SolutionScreen } from './SolutionScreen';
 export { default as PracticeScreen } from './PracticeScreen';
+export { default as WeaknessReportScreen } from './WeaknessReportScreen';
