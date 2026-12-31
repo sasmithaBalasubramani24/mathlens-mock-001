@@ -15,7 +15,7 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 ## Outcome
 
 - **User Impact:** Helps students build math confidence by revealing progressive clues before showing step-by-step solutions and final answers.
-- **Functional Deliverable:** Complete React Native (Expo) prototype with 10 connected screens (`Welcome`, `Login`, `Register`, `Dashboard`, `ScanProblem`, `ImagePreview`, `ProblemCreation`, `Solution`, `Practice`, `WeaknessReport`), reusable themed UI components, form validation, and local auth persistence.
+- **Functional Deliverable:** Complete React Native (Expo) prototype with 11 connected screens (`Welcome`, `Login`, `Register`, `Dashboard`, `ScanProblem`, `ImagePreview`, `ProblemCreation`, `Solution`, `Practice`, `WeaknessReport`, `LearningHistory`), reusable themed UI components, form validation, and local auth persistence.
 - **Quality & Reliability:** Modular service architecture (`ocrservice.js`, `solverService.js`, `hintservices.js`) with sanitized error handling and offline mock fallbacks.
 
 ---
@@ -40,6 +40,7 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 - **Interactive Student Dashboard:** Time-of-day greeting, weekly progress snapshot, and feature cards for `Scan Problem`, `Practice Maths`, `Learning History`, and `My Progress`.
 - **Persistent Learning Progress:** `ProgressContext.js` records attempted, correct, and incorrect practice questions, unique topics practised, hints used, and revealed answers in `AsyncStorage`.
 - **Weakness Report:** Topic-wise accuracy charts identify topics below 70% accuracy and recommend a practice difficulty from the student's actual results.
+- **Learning History & Bookmarks:** Solved questions, dates, topics, final answers, and step-by-step explanations are saved per user and can be bookmarked for quick review.
 - **Camera & Image Preview:** Live camera viewfinder with permission handling, gallery picker, and preview screen with `Retake`, `Gallery`, and `Recognise` actions.
 - **Editable OCR Verification:** `ProblemCreationScreen` lets students review the captured photo alongside an editable math text field with quick math symbol chips (`+`, `-`, `×`, `÷`, `=`, `/`, `²`, `√`).
 - **Progressive Hints & Step-by-Step Solutions:** `hintservices.js` reveals clues one at a time before `SolutionScreen` displays numbered steps, formulas, and a highlighted final answer.
@@ -60,8 +61,8 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 │       ├── data/               # Sample math problems dataset
 │       ├── models/             # Problem & solution step data models
 │       ├── navigation/         # AppNavigator (Welcome, Login, Register, Dashboard, Scan, Preview, Create, Solution)
-│       ├── screens/            # Auth, scanning, solution, practice, and report screens
-│       ├── services/           # OCR, solver, hints, similar practice, and report analysis
+│       ├── screens/            # Auth, scanning, solution, practice, report, and history screens
+│       ├── services/           # OCR, solver, hints, practice, report, and history services
 │       ├── theme/              # Colourful student-friendly design tokens
 │       └── utils/              # Form validation helpers
 ├── apk/                        # Release build output folder

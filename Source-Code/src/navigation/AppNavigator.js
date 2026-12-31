@@ -15,6 +15,7 @@ import {
   SolutionScreen,
   PracticeScreen,
   WeaknessReportScreen,
+  HistoryScreen,
 } from '../screens';
 
 const Stack = createNativeStackNavigator();
@@ -53,6 +54,7 @@ export default function AppNavigator() {
               name="WeaknessReport"
               component={WeaknessReportScreen}
             />
+            <Stack.Screen name="LearningHistory" component={HistoryScreen} />
           </>
         ) : (
           <>

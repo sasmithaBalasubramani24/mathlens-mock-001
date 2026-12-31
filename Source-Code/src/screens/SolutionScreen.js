@@ -7,8 +7,10 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Header, Card, Button, Loading } from '../components';
+import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { solveMathProblem } from '../services/solverService';
+import { saveSolvedProblem } from '../services/historyService';
 import {
   getHintsForProblem,
   revealNextHint,
@@ -37,6 +39,7 @@ export default function SolutionScreen({
   route,
   problem: propProblem,
 }) {
+  const { user } = useAuth();
   const { recordHintUsed, recordAnswerRevealed } = useProgress();
   const incomingProblem = propProblem || route?.params?.problem || null;
   const incomingQuestion =
@@ -55,6 +58,9 @@ export default function SolutionScreen({
   const [revealedHintCount, setRevealedHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const [progressError, setProgressError] = useState('');
+  const [historyError, setHistoryError] = useState('');
+  const [historySaved, setHistorySaved] = useState(false);
+  const [isSavingHistory, setIsSavingHistory] = useState(false);
   const answerTrackedRef = useRef(false);
 
   const loadSolution = useCallback(async () => {
@@ -84,6 +90,8 @@ export default function SolutionScreen({
     setRevealedHintCount(0);
     setShowSolution(false);
     setProgressError('');
+    setHistoryError('');
+    setHistorySaved(false);
     answerTrackedRef.current = false;
   }, [incomingQuestion]);
 
@@ -168,6 +176,23 @@ export default function SolutionScreen({
     });
   };
 
+  const saveSolutionToHistory = async () => {
+    if (!user?.id) {
+      setHistoryError('Sign in to save this solution to your history.');
+      return;
+    }
+    setIsSavingHistory(true);
+    setHistoryError('');
+    try {
+      await saveSolvedProblem(user.id, solutionData);
+      setHistorySaved(true);
+    } catch {
+      setHistoryError('Could not save this solution. Please try again.');
+    } finally {
+      setIsSavingHistory(false);
+    }
+  };
+
   const handleRevealAnswer = () => {
     setShowSolution(true);
     if (!answerTrackedRef.current) {
@@ -176,6 +201,7 @@ export default function SolutionScreen({
         setProgressError('Could not save answer reveal progress. Please try again.');
       });
     }
+    saveSolutionToHistory();
   };
 
   return (
@@ -320,6 +346,32 @@ export default function SolutionScreen({
 
         {showSolution ? (
           <>
+            <Card variant="default" style={styles.historyStatusCard}>
+              <Text style={[typography.bodySmall, styles.historyStatusText]}>
+                {isSavingHistory
+                  ? 'Saving this solution to your learning history...'
+                  : historySaved
+                    ? 'This solution is saved in your learning history.'
+                    : 'This solution has not been saved yet.'}
+              </Text>
+              {historyError ? (
+                <>
+                  <Text accessibilityRole="alert" style={styles.historyError}>
+                    {historyError}
+                  </Text>
+                  <Button
+                    title="Try saving again"
+                    variant="outline"
+                    size="sm"
+                    pill
+                    loading={isSavingHistory}
+                    disabled={isSavingHistory}
+                    onPress={saveSolutionToHistory}
+                  />
+                </>
+              ) : null}
+            </Card>
+
             {/* Numbered Solving Steps */}
             <Text style={[typography.h3, styles.sectionTitle]}>
               Solving Steps
@@ -473,6 +525,18 @@ const styles = StyleSheet.create({
   progressError: {
     color: colors.error,
     marginBottom: spacing.md,
+  },
+  historyStatusCard: {
+    marginBottom: spacing.md,
+    backgroundColor: colors.primarySoft,
+  },
+  historyStatusText: {
+    color: colors.primaryDark,
+  },
+  historyError: {
+    color: colors.error,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
   },
   metaRow: {
     marginBottom: spacing.sm,
