@@ -1,40 +1,22 @@
-# <App Name>
+# MathLens
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Platform:** Android & iOS (React Native / Expo)  
+> **Latest Release:** `v1.0.0`  
+> **Status:** `Prototype`
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+MathLens is a colourful, student-friendly mobile learning app that helps students understand and solve mathematics problems step by step. Designed for school and college learners, it turns handwritten or printed math questions into clear, guided explanations instead of just giving away the final answer. Students can capture a problem using the device camera or pick an image from their gallery, review and fix any OCR recognition mistakes in an editable math editor, and reveal progressive hints one clue at a time before viewing the full solution. All authentication sessions and user accounts are persisted locally with `AsyncStorage` and salted SHA-256 password hashing via `expo-crypto`, while OCR (`ocrservice.js`) and step-by-step solving (`solverService.js`) support both offline mock responses and secure environment-configured API integrations.
 
 ---
 
 ## Outcome
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+- **User Impact:** Helps students build math confidence by revealing progressive clues before showing step-by-step solutions and final answers.
+- **Functional Deliverable:** Complete React Native (Expo) prototype with 7 connected screens (`Welcome`, `Login`, `Register`, `Dashboard`, `ScanProblem`, `ImagePreview`, `ProblemCreation`, `Solution`), reusable themed UI components, form validation, and local auth persistence.
+- **Quality & Reliability:** Modular service architecture (`ocrservice.js`, `solverService.js`, `hintservices.js`) with sanitized error handling and offline mock fallbacks.
 
 ---
 
@@ -42,58 +24,23 @@
 
 | Category | Technology / Tool |
 |---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+| **Framework & Language** | React Native, Expo, JavaScript |
+| **Navigation** | `@react-navigation/native`, `@react-navigation/native-stack` |
+| **UI & Design** | Custom colourful student theme (`src/theme/theme.js`) & reusable components |
+| **Authentication & Storage** | `@react-native-async-storage/async-storage`, `expo-crypto` (salted SHA-256) |
+| **Camera & Media** | `expo-camera`, `expo-image-picker` |
+| **OCR & Solver Services** | Mathpix OCR integration + OpenAI-compatible AI solver with mock fallbacks |
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
-
----
-
-## Screenshots
-
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+- **Student-Friendly Theme & Reusable UI:** Vibrant indigo, coral, amber, teal, and violet palette with reusable `Button`, `TextInput`, `Card`, `Header`, `Loading`, and `Skeleton` components.
+- **Local Authentication & Validation:** `Welcome`, `Login`, and `Register` screens with `AuthContext`, `AsyncStorage` session persistence, salted SHA-256 password hashing, and shared form validation (`src/utils/validation.js`).
+- **Interactive Student Dashboard:** Time-of-day greeting, weekly progress snapshot, and feature cards for `Scan Problem`, `Practice Maths`, `Learning History`, and `My Progress`.
+- **Camera & Image Preview:** Live camera viewfinder with permission handling, gallery picker, and preview screen with `Retake`, `Gallery`, and `Recognise` actions.
+- **Editable OCR Verification:** `ProblemCreationScreen` lets students review the captured photo alongside an editable math text field with quick math symbol chips (`+`, `-`, `×`, `÷`, `=`, `/`, `²`, `√`).
+- **Progressive Hints & Step-by-Step Solutions:** `hintservices.js` reveals clues one at a time before `SolutionScreen` displays numbered steps, formulas, and a highlighted final answer.
 
 ---
 
@@ -101,14 +48,23 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+├── Source-Code/
+│   ├── App.js                  # Root entry wrapped in SafeAreaProvider & AuthProvider
+│   ├── package.json            # Expo & React Navigation dependencies
+│   └── src/
+│       ├── components/         # Reusable Button, TextInput, Card, Header, Loading
+│       ├── context/            # AuthContext with AsyncStorage & expo-crypto
+│       ├── data/               # Sample math problems dataset
+│       ├── models/             # Problem & solution step data models
+│       ├── navigation/         # AppNavigator (Welcome, Login, Register, Dashboard, Scan, Preview, Create, Solution)
+│       ├── screens/            # All application screens
+│       ├── services/           # ocrservice.js, solverService.js, hintservices.js
+│       ├── theme/              # Colourful student-friendly design tokens
+│       └── utils/              # Form validation helpers
+├── apk/                        # Release build output folder
+├── assets/screenshots/         # App screenshots
+├── CHANGELOG.md                # Release & progression history
+└── README.md                   # Project overview & setup instructions
 ```
 
 ---
@@ -116,52 +72,17 @@ To set a custom Android app icon:
 ## Getting Started (How to Run)
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+- Node.js (v18+ recommended)
+- Expo Go app on Android/iOS or an Android/iOS emulator
 
 ### Run Locally
 ```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
+# 1. Navigate to Source-Code
 cd Source-Code
-flutter pub get
 
-# 3. Run the app
-flutter run
+# 2. Install dependencies
+npm install
+
+# 3. Start Expo
+npx expo start
 ```
-
-### Build Release APK
-```bash
-cd Source-Code
-flutter build apk --release
-```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
-
----
-
-## Testing & Verification
-
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).

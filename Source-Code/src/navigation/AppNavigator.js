@@ -1,0 +1,58 @@
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useAuth } from '../context/AuthContext';
+import { Loading } from '../components';
+import {
+  WelcomeScreen,
+  LoginScreen,
+  RegisterScreen,
+  DashboardScreen,
+  ScanProblemScreen,
+  ImagePreviewScreen,
+  ProblemCreationScreen,
+  SolutionScreen,
+} from '../screens';
+
+const Stack = createNativeStackNavigator();
+
+/**
+ * Root stack navigator switching between auth screens and Dashboard based on session state.
+ */
+export default function AppNavigator() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <Loading fullScreen message="Restoring your session..." />;
+  }
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+        }}
+      >
+        {isAuthenticated ? (
+          <>
+            <Stack.Screen name="Dashboard" component={DashboardScreen} />
+            <Stack.Screen name="ScanProblem" component={ScanProblemScreen} />
+            <Stack.Screen name="ImagePreview" component={ImagePreviewScreen} />
+            <Stack.Screen
+              name="ProblemCreation"
+              component={ProblemCreationScreen}
+            />
+            <Stack.Screen name="Solution" component={SolutionScreen} />
+          </>
+        ) : (
+          <>
+            <Stack.Screen name="Welcome" component={WelcomeScreen} />
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
