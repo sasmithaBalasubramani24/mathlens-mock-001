@@ -7,16 +7,13 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Header, Card, Button, Loading } from '../components';
+import { useProgress } from '../context/ProgressContext';
 import { solveMathProblem } from '../services/solverService';
 import {
   getHintsForProblem,
   revealNextHint,
   getRevealedHints,
 } from '../services/hintservices';
-import {
-  trackHintUsed,
-  trackAnswerRevealed,
-} from '../services/learningProgress';
 import {
   colors,
   spacing,
@@ -40,6 +37,7 @@ export default function SolutionScreen({
   route,
   problem: propProblem,
 }) {
+  const { recordHintUsed, recordAnswerRevealed } = useProgress();
   const incomingProblem = propProblem || route?.params?.problem || null;
   const incomingQuestion =
     route?.params?.question || incomingProblem?.question || '';
@@ -56,6 +54,7 @@ export default function SolutionScreen({
   const [error, setError] = useState('');
   const [revealedHintCount, setRevealedHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const [progressError, setProgressError] = useState('');
   const answerTrackedRef = useRef(false);
 
   const loadSolution = useCallback(async () => {
@@ -84,6 +83,7 @@ export default function SolutionScreen({
   useEffect(() => {
     setRevealedHintCount(0);
     setShowSolution(false);
+    setProgressError('');
     answerTrackedRef.current = false;
   }, [incomingQuestion]);
 
@@ -163,14 +163,18 @@ export default function SolutionScreen({
   const handleRevealHint = () => {
     const next = revealNextHint(hints, revealedHintCount);
     setRevealedHintCount(next.nextCount);
-    trackHintUsed(incomingQuestion).catch(() => {});
+    recordHintUsed().catch(() => {
+      setProgressError('Could not save hint progress. Please try again.');
+    });
   };
 
   const handleRevealAnswer = () => {
     setShowSolution(true);
     if (!answerTrackedRef.current) {
       answerTrackedRef.current = true;
-      trackAnswerRevealed(incomingQuestion).catch(() => {});
+      recordAnswerRevealed().catch(() => {
+        setProgressError('Could not save answer reveal progress. Please try again.');
+      });
     }
   };
 
@@ -229,6 +233,12 @@ export default function SolutionScreen({
             {solutionData.question}
           </Text>
         </Card>
+
+        {progressError ? (
+          <Text accessibilityRole="alert" style={styles.progressError}>
+            {progressError}
+          </Text>
+        ) : null}
 
         {/* Progressive Hints Card */}
         {hints.length > 0 ? (
@@ -459,6 +469,10 @@ const styles = StyleSheet.create({
   },
   hintActions: {
     gap: spacing.sm,
+  },
+  progressError: {
+    color: colors.error,
+    marginBottom: spacing.md,
   },
   metaRow: {
     marginBottom: spacing.sm,

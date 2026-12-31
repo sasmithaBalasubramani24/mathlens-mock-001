@@ -38,6 +38,7 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 - **Student-Friendly Theme & Reusable UI:** Vibrant indigo, coral, amber, teal, and violet palette with reusable `Button`, `TextInput`, `Card`, `Header`, `Loading`, and `Skeleton` components.
 - **Local Authentication & Validation:** `Welcome`, `Login`, and `Register` screens with `AuthContext`, `AsyncStorage` session persistence, salted SHA-256 password hashing, and shared form validation (`src/utils/validation.js`).
 - **Interactive Student Dashboard:** Time-of-day greeting, weekly progress snapshot, and feature cards for `Scan Problem`, `Practice Maths`, `Learning History`, and `My Progress`.
+- **Persistent Learning Progress:** `ProgressContext.js` records attempted, correct, and incorrect practice questions, unique topics practised, hints used, and revealed answers in `AsyncStorage`.
 - **Camera & Image Preview:** Live camera viewfinder with permission handling, gallery picker, and preview screen with `Retake`, `Gallery`, and `Recognise` actions.
 - **Editable OCR Verification:** `ProblemCreationScreen` lets students review the captured photo alongside an editable math text field with quick math symbol chips (`+`, `-`, `×`, `÷`, `=`, `/`, `²`, `√`).
 - **Progressive Hints & Step-by-Step Solutions:** `hintservices.js` reveals clues one at a time before `SolutionScreen` displays numbered steps, formulas, and a highlighted final answer.
@@ -54,7 +55,7 @@ MathLens is a colourful, student-friendly mobile learning app that helps student
 │   ├── package.json            # Expo & React Navigation dependencies
 │   └── src/
 │       ├── components/         # Reusable Button, TextInput, Card, Header, Loading
-│       ├── context/            # AuthContext with AsyncStorage & expo-crypto
+│       ├── context/            # AuthContext and persisted ProgressContext
 │       ├── data/               # Sample math problems dataset
 │       ├── models/             # Problem & solution step data models
 │       ├── navigation/         # AppNavigator (Welcome, Login, Register, Dashboard, Scan, Preview, Create, Solution)

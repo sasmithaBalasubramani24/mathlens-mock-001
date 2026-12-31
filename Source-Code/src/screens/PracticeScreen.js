@@ -8,6 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Button, Card, Header, TextInput } from '../components';
+import { useProgress } from '../context/ProgressContext';
 import { MATH_TOPICS, DIFFICULTY_LEVELS } from '../models/problem';
 import {
   checkPracticeAnswer,
@@ -25,6 +26,7 @@ const TOPICS = Object.values(MATH_TOPICS);
 const DIFFICULTIES = Object.values(DIFFICULTY_LEVELS);
 
 export default function PracticeScreen({ navigation, route }) {
+  const { recordQuestionAttempt } = useProgress();
   const initialTopic = TOPICS.includes(route?.params?.topic)
     ? route.params.topic
     : MATH_TOPICS.ALGEBRA;
@@ -38,6 +40,7 @@ export default function PracticeScreen({ navigation, route }) {
   const [answer, setAnswer] = useState('');
   const [results, setResults] = useState({});
   const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const startPractice = (nextTopic = topic, nextDifficulty = difficulty) => {
     try {
@@ -64,18 +67,25 @@ export default function PracticeScreen({ navigation, route }) {
   const isComplete =
     questions.length > 0 && questionIndex >= questions.length;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!currentQuestion || !answer.trim()) {
       setError('Enter an answer before submitting.');
       return;
     }
     setError('');
-    setResults((previous) => ({
-      ...previous,
-      [currentQuestion.id]: {
-        isCorrect: checkPracticeAnswer(currentQuestion, answer),
-      },
-    }));
+    setIsSaving(true);
+    const isCorrect = checkPracticeAnswer(currentQuestion, answer);
+    try {
+      await recordQuestionAttempt(currentQuestion.topic, isCorrect);
+      setResults((previous) => ({
+        ...previous,
+        [currentQuestion.id]: { isCorrect },
+      }));
+    } catch {
+      setError('Could not save this result. Please try submitting again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleNext = () => {
@@ -248,6 +258,7 @@ export default function PracticeScreen({ navigation, route }) {
                 pill
                 fullWidth
                 disabled={!answer.trim()}
+                loading={isSaving}
                 onPress={handleSubmit}
               />
             )}

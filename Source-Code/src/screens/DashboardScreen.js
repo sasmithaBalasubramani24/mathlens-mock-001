@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Header, Card, Button } from '../components';
 import { useAuth } from '../context/AuthContext';
-import { getLearningProgress } from '../services/learningProgress';
+import { useProgress } from '../context/ProgressContext';
 import {
   colors,
   spacing,
@@ -85,49 +85,22 @@ export default function DashboardScreen({
   onProgressPress,
 }) {
   const { user, logout } = useAuth();
+  const { progress, storageError } = useProgress();
   const userName = user?.name || route?.params?.name || 'Student';
   const greeting = getTimeGreeting();
-  const [learningProgress, setLearningProgress] = useState({
-    hintsUsed: 0,
-    answersRevealed: 0,
-    records: [],
-  });
-
-  useEffect(() => {
-    let isMounted = true;
-    const loadProgress = () => {
-      getLearningProgress()
-        .then((progress) => {
-          if (isMounted) setLearningProgress(progress);
-        })
-        .catch(() => {});
-    };
-
-    loadProgress();
-    const unsubscribe = navigation?.addListener?.('focus', loadProgress);
-
-    return () => {
-      isMounted = false;
-      if (unsubscribe) unsubscribe();
-    };
-  }, [navigation]);
+  const accuracy = progress.attempted
+    ? Math.round((progress.correct / progress.attempted) * 100)
+    : 0;
+  const practicedTopics = progress.topicsPractised.length
+    ? progress.topicsPractised
+        .map((topic) => topic.charAt(0).toUpperCase() + topic.slice(1))
+        .join(', ')
+    : 'No topics practised yet';
 
   const studentStats = [
-    {
-      label: 'Answers Revealed',
-      value: String(learningProgress.answersRevealed),
-      color: colors.primary,
-    },
-    {
-      label: 'Hints Used',
-      value: String(learningProgress.hintsUsed),
-      color: colors.secondary,
-    },
-    {
-      label: 'Questions Tried',
-      value: String(learningProgress.records.length),
-      color: colors.teal,
-    },
+    { label: 'Attempted', value: String(progress.attempted), color: colors.primary },
+    { label: 'Correct', value: String(progress.correct), color: colors.success },
+    { label: 'Incorrect', value: String(progress.incorrect), color: colors.secondary },
   ];
 
   const callbacks = {
@@ -176,17 +149,17 @@ export default function DashboardScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Student Data & Weekly Progress Card */}
+        {/* Student Data & Learning Progress Card */}
         <Card variant="elevated" style={styles.summaryCard}>
           <View style={[commonStyles.rowBetween, styles.summaryHeader]}>
             <View>
               <Text style={typography.label}>Student Snapshot</Text>
               <Text style={[typography.h3, styles.summaryTitle]}>
-                This Week&apos;s Learning Data
+                Learning Progress
               </Text>
             </View>
             <View style={commonStyles.badge}>
-              <Text style={commonStyles.badgeText}>65% Goal</Text>
+              <Text style={commonStyles.badgeText}>{progress.hintsUsed} Hints</Text>
             </View>
           </View>
 
@@ -202,11 +175,19 @@ export default function DashboardScreen({
           </View>
 
           <Text style={[typography.bodySmall, styles.progressLabel]}>
-            13 of 20 weekly practice problems completed
+            {accuracy}% answer accuracy · Topics: {practicedTopics}
           </Text>
           <View style={commonStyles.progressTrack}>
-            <View style={[commonStyles.progressFill, { width: '65%' }]} />
+            <View
+              style={[
+                commonStyles.progressFill,
+                { width: `${accuracy}%` },
+              ]}
+            />
           </View>
+          {storageError ? (
+            <Text style={styles.progressError}>{storageError}</Text>
+          ) : null}
         </Card>
 
         {/* Feature Cards */}
@@ -287,6 +268,11 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     marginBottom: spacing.xs + 2,
+  },
+  progressError: {
+    color: colors.error,
+    fontSize: 12,
+    marginTop: spacing.sm,
   },
   sectionTitle: {
     marginBottom: spacing.md,

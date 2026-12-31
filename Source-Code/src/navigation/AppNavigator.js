@@ -2,6 +2,7 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
+import { useProgress } from '../context/ProgressContext';
 import { Loading } from '../components';
 import {
   WelcomeScreen,
@@ -22,8 +23,9 @@ const Stack = createNativeStackNavigator();
  */
 export default function AppNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { isLoading: isProgressLoading } = useProgress();
 
-  if (isLoading) {
+  if (isLoading || isProgressLoading) {
     return <Loading fullScreen message="Restoring your session..." />;
   }
 
